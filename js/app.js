@@ -170,7 +170,7 @@
       <div class="row" style="margin-bottom:16px"><button class="btn pri" data-act="user-save" data-id="${id}">حفظ</button>
         <button class="btn ${u.status === "blocked" ? "" : "bad"}" data-act="user-block" data-id="${id}">${u.status === "blocked" ? "إلغاء الحظر" : "حظر المستخدم"}</button>
         <button class="btn" data-act="notice-to" data-id="${id}">🔔 إرسال إشعار</button><button class="btn bad" data-act="user-del" data-id="${id}">حذف المستخدم</button></div>
-      <h2>أجهزته (${nf(devs.length)})</h2>${devs.length ? table([{ h: "الجهاز" }, { h: "المنصة" }, { h: "الإصدار" }, { h: "الحالة" }, { h: "آخر نشاط" }], devs.map((d) => `<tr><td class="ltr">${short(d.device_id.replace("dev-", ""))}</td><td>${esc(d.platform)}</td><td class="ltr">${esc(d.app_version)}</td><td>${stat(d.status)}</td><td class="mut">${rel(d.last_seen_at)}</td></tr>`)) : '<div class="mut">لا أجهزة</div>'}
+      <h2>أجهزته (${nf(devs.length)})</h2>${devs.length ? table([{ h: "الجهاز" }, { h: "المنصة" }, { h: "الإصدار" }, { h: "الحالة" }, { h: "آخر نشاط" }], devs.map((d) => `<tr><td class="ltr">${esc(d.device_id)}</td><td>${esc(d.platform)}</td><td class="ltr">${esc(d.app_version)}</td><td>${stat(d.status)}</td><td class="mut">${rel(d.last_seen_at)}</td></tr>`)) : '<div class="mut">لا أجهزة</div>'}
       <h2 style="margin-top:16px">ما يستخدمه</h2>${bars(top)}
       <h2 style="margin-top:16px">الأدوات لهذا المستخدم فقط</h2><p class="mut small" style="margin-top:-6px">يتجاوز الإعداد العام. الأدوات المعطّلة عامًا تظل معطّلة.</p>
       <div class="tools">${S.tools.map((t) => `<div class="card tool"><div class="ti">${esc(t.icon || "🧩")}</div><div class="grow"><b>${esc(t.name_ar)}</b></div>${sw(toolEnabledFor(t.tool_key, id), `data-ov="user" data-target="${id}" data-tool="${t.tool_key}"`)}</div>`).join("")}</div>`);
@@ -179,7 +179,7 @@
     const d = S.dById[did]; if (!d) return; const st = S.settings.find((s) => s.device_id === did);
     const uses = S.usage.filter((x) => x.device_id === did);
     const top = Object.entries(uses.reduce((m, x) => ((m[x.tool_key] = (m[x.tool_key] || 0) + 1), m), {})).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, n]) => [S.tName[k] || k, n]);
-    modal(`<h3>📱 جهاز ${short(did.replace("dev-", ""))} ${stat(d.status)}<button class="btn sm x" data-act="close">✕</button></h3>
+    modal(`<h3>📱 جهاز ${esc(did)} ${stat(d.status)}<button class="btn sm x" data-act="close">✕</button></h3>
       <div class="grid g2 small"><div>المنصة: <b>${esc(d.platform)}</b></div><div>الإصدار: <b class="ltr">${esc(d.app_version)}</b></div><div>اللغة: <b>${esc(d.locale)}</b></div><div>المالك: <b>${esc(userLabel(d.user_id))}</b></div>
       <div>أول ظهور: ${dt(d.first_seen_at)}</div><div>آخر نشاط: ${rel(d.last_seen_at)}</div></div>
       <div class="row" style="margin:14px 0"><button class="btn ${d.status === "blocked" ? "" : "bad"}" data-act="dev-block" data-id="${did}">${d.status === "blocked" ? "إلغاء حظر الجهاز" : "حظر الجهاز"}</button>
@@ -198,7 +198,7 @@
       let rows = S.devices.filter((d) => (!F.pl || d.platform === F.pl) && (!F.st || d.status === F.st) && (!F.q || (d.device_id + userLabel(d.user_id) + d.app_version).toLowerCase().includes(F.q.toLowerCase())));
       rows = sortRows(rows, F.sort, F.dir);
       $("#tb").innerHTML = table([{ h: "الجهاز", s: "device_id" }, { h: "المستخدم" }, { h: "المنصة", s: "platform" }, { h: "الإصدار", s: "app_version" }, { h: "الحالة", s: "status" }, { h: "الاستخدام" }, { h: "آخر نشاط", s: "last_seen_at" }, { h: "" }],
-        rows.map((d) => `<tr><td class="ltr"><span class="dot ${online(d.last_seen_at) ? "on" : ""}"></span>${short(d.device_id.replace("dev-", ""))}</td><td>${esc(userLabel(d.user_id))}</td><td>${esc(d.platform)}</td><td class="ltr">${esc(d.app_version)}</td><td>${stat(d.status)}</td><td>${nf(uc[d.device_id] || 0)}</td><td class="mut">${rel(d.last_seen_at)}</td><td><button class="btn sm" data-dev="${esc(d.device_id)}">إدارة</button></td></tr>`));
+        rows.map((d) => `<tr><td class="ltr"><span class="dot ${online(d.last_seen_at) ? "on" : ""}"></span>${esc(d.device_id)}</td><td>${esc(userLabel(d.user_id))}</td><td>${esc(d.platform)}</td><td class="ltr">${esc(d.app_version)}</td><td>${stat(d.status)}</td><td>${nf(uc[d.device_id] || 0)}</td><td class="mut">${rel(d.last_seen_at)}</td><td><button class="btn sm" data-dev="${esc(d.device_id)}">إدارة</button></td></tr>`));
     };
     v.innerHTML = `<div class="row" style="margin-bottom:12px"><div class="grow"><input id="q" placeholder="بحث بالمعرّف أو المستخدم أو الإصدار" value="${esc(F.q)}"></div>
       <select id="pl" style="width:auto"><option value="">كل المنصات</option>${plats.map((p) => `<option ${F.pl === p ? "selected" : ""}>${esc(p)}</option>`).join("")}</select>
