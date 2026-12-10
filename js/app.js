@@ -53,16 +53,16 @@
       <nav class="nav">${PAGES.map((p) => `<button data-nav="${p[0]}" class="${p[0] === page ? "on" : ""}"><span class="ic">${p[1]}</span>${p[2]}</button>`).join("")}</nav>
       <div class="foot"><div class="ltr small">${esc(admin.email)}</div><div class="row" style="margin-top:8px"><button class="btn sm" data-act="theme">🌓 المظهر</button><button class="btn sm bad" data-act="logout">خروج</button></div></div></aside>
       <main><div class="top"><button class="btn menu-btn" data-act="menu">☰</button><h1>${cur[1]} ${cur[2]}</h1><span id="actions"></span></div>
-      ${DB.mode === "demo" ? `<div class="banner">وضع التجربة: البيانات هنا محلية على هذا المتصفح فقط. بعد ربط Supabase تظهر بيانات المستخدمين الحقيقية.</div>` : ""}
+      
       <div id="view"></div></main></div>`;
     renderView();
   }
   function renderLogin() {
     $("#app").innerHTML = `<div class="login"><form class="card" id="lf"><div style="font-size:40px">🧰</div><h1>لوحة إدارة صندوق أدوات</h1><p class="mut" style="margin:0 0 18px">سجّل الدخول بحساب المدير</p>
-      <div class="f"><label>البريد الإلكتروني</label><input name="e" type="email" required autocomplete="username" dir="ltr" value="${DB.mode === "demo" ? "admin@demo.local" : ""}"></div>
-      <div class="f"><label>كلمة السر</label><input name="p" type="password" required autocomplete="current-password" dir="ltr" value="${DB.mode === "demo" ? "admin123" : ""}"></div>
+      <div class="f"><label>البريد الإلكتروني</label><input name="e" type="email" required autocomplete="username" dir="ltr"></div>
+      <div class="f"><label>كلمة السر</label><input name="p" type="password" required autocomplete="current-password" dir="ltr"></div>
       <button class="btn pri" style="width:100%;justify-content:center" id="lb">دخول</button><div id="le" class="small" style="color:var(--bad);margin-top:10px"></div>
-      ${DB.mode === "demo" ? `<p class="small mut">وضع التجربة (بيانات محلية): admin@demo.local / admin123</p>` : ""}</form></div>`;
+      </form></div>`;
     $("#lf").onsubmit = async (e) => {
       e.preventDefault(); const f = e.target; $("#lb").disabled = true; $("#le").textContent = "";
       try { admin = await DB.login(f.e.value.trim(), f.p.value); await loadAll(); await log("تسجيل دخول", admin.email); render(); startLive(); }
@@ -173,7 +173,7 @@
       <h2>أجهزته (${nf(devs.length)})</h2>${devs.length ? table([{ h: "الجهاز" }, { h: "المنصة" }, { h: "الإصدار" }, { h: "الحالة" }, { h: "آخر نشاط" }], devs.map((d) => `<tr><td class="ltr">${short(d.device_id.replace("dev-", ""))}</td><td>${esc(d.platform)}</td><td class="ltr">${esc(d.app_version)}</td><td>${stat(d.status)}</td><td class="mut">${rel(d.last_seen_at)}</td></tr>`)) : '<div class="mut">لا أجهزة</div>'}
       <h2 style="margin-top:16px">ما يستخدمه</h2>${bars(top)}
       <h2 style="margin-top:16px">الأدوات لهذا المستخدم فقط</h2><p class="mut small" style="margin-top:-6px">يتجاوز الإعداد العام. الأدوات المعطّلة عامًا تظل معطّلة.</p>
-      <div class="tools">${S.tools.map((t) => `<div class="card tool"><div class="ti">${esc(t.icon)}</div><div class="grow"><b>${esc(t.name_ar)}</b></div>${sw(toolEnabledFor(t.tool_key, id), `data-ov="user" data-target="${id}" data-tool="${t.tool_key}"`)}</div>`).join("")}</div>`);
+      <div class="tools">${S.tools.map((t) => `<div class="card tool"><div class="ti">${esc(t.icon || "🧩")}</div><div class="grow"><b>${esc(t.name_ar)}</b></div>${sw(toolEnabledFor(t.tool_key, id), `data-ov="user" data-target="${id}" data-tool="${t.tool_key}"`)}</div>`).join("")}</div>`);
   }
   function deviceModal(did) {
     const d = S.dById[did]; if (!d) return; const st = S.settings.find((s) => s.device_id === did);
@@ -186,7 +186,7 @@
       <button class="btn" data-act="dev-reset" data-id="${did}">♻️ تصفير الجهاز</button>${d.user_id ? `<button class="btn" data-user="${d.user_id}">فتح المستخدم</button>` : ""}</div>
       <p class="small mut" style="margin-top:-6px">التصفير: يمسح التطبيق بياناته المحلية وإعداداته في التشغيل التالي (آخر تصفير: ${d.reset_at ? dt(d.reset_at) : "لم يحدث"}).</p>
       <h2>ما يستخدمه</h2>${bars(top)}<h2 style="margin-top:16px">الإعدادات المحفوظة</h2><pre class="card ltr small" style="margin:0;overflow:auto;white-space:pre-wrap">${esc(JSON.stringify(st ? st.settings : {}, null, 2))}</pre>
-      <h2 style="margin-top:16px">الأدوات لهذا الجهاز فقط</h2><div class="tools">${S.tools.map((t) => `<div class="card tool"><div class="ti">${esc(t.icon)}</div><div class="grow"><b>${esc(t.name_ar)}</b></div>${sw(toolEnabledFor(t.tool_key, null, did), `data-ov="device" data-target="${did}" data-tool="${t.tool_key}"`)}</div>`).join("")}</div>`);
+      <h2 style="margin-top:16px">الأدوات لهذا الجهاز فقط</h2><div class="tools">${S.tools.map((t) => `<div class="card tool"><div class="ti">${esc(t.icon || "🧩")}</div><div class="grow"><b>${esc(t.name_ar)}</b></div>${sw(toolEnabledFor(t.tool_key, null, did), `data-ov="device" data-target="${did}" data-tool="${t.tool_key}"`)}</div>`).join("")}</div>`);
   }
 
   function devices(v) {
@@ -212,7 +212,7 @@
     const uc = usageBy("tool_key");
     $("#actions").innerHTML = `<button class="btn" data-act="tools-all" data-on="1">تفعيل الكل</button> <button class="btn" data-act="tools-all" data-on="0">تعطيل الكل</button> <button class="btn pri" data-act="tool-new">＋ أداة</button>`;
     const nOv = (k) => S.ov.filter((o) => o.tool_key === k).length;
-    v.innerHTML = `<p class="mut" style="margin-top:0">التغيير هنا ينعكس في التطبيق عند التشغيل التالي لكل المستخدمين. لتعطيل أداة لمستخدم أو جهاز واحد افتح بطاقته.</p><div class="tools">${S.tools.map((t) => `<div class="card tool"><div class="ti">${esc(t.icon)}</div><div class="grow"><b>${esc(t.name_ar)}</b><span class="mut small">${nf(uc[t.tool_key] || 0)} استخدام${nOv(t.tool_key) ? " · " + nf(nOv(t.tool_key)) + " استثناء" : ""}</span></div><button class="btn sm" data-tool-edit="${t.tool_key}">✎</button>${sw(t.enabled, `data-gtool="${t.tool_key}"`)}</div>`).join("")}</div>`;
+    v.innerHTML = `<p class="mut" style="margin-top:0">التغيير هنا ينعكس في التطبيق عند التشغيل التالي لكل المستخدمين. لتعطيل أداة لمستخدم أو جهاز واحد افتح بطاقته.</p><div class="tools">${S.tools.map((t) => `<div class="card tool"><div class="ti">${esc(t.icon || "🧩")}</div><div class="grow"><b>${esc(t.name_ar)}</b><span class="mut small">${nf(uc[t.tool_key] || 0)} استخدام${nOv(t.tool_key) ? " · " + nf(nOv(t.tool_key)) + " استثناء" : ""}</span></div><button class="btn sm" data-tool-edit="${t.tool_key}">✎</button>${sw(t.enabled, `data-gtool="${t.tool_key}"`)}</div>`).join("")}</div>`;
   }
   function toolForm(t) {
     modal(`<h3>${t ? "تعديل أداة" : "أداة جديدة"}<button class="btn sm x" data-act="close">✕</button></h3>
@@ -246,27 +246,22 @@
 
   function config(v) {
     const m = cfg("maintenance", { on: false, message: "" }), b = cfg("branding", {}), d = cfg("defaults", {}), fl = cfg("flags", {});
-    const flagNames = { allow_signup: "السماح بإنشاء حسابات", show_notices: "عرض الإشعارات", collect_usage: "جمع إحصائيات الاستخدام", show_ads: "عرض الإعلانات" };
     v.innerHTML = `<div class="grid g2">
       <div class="card"><h2>🛠️ وضع الصيانة</h2><div class="row f"><label style="margin:0">تفعيل الصيانة (يغلق التطبيق لكل المستخدمين)</label><span style="margin-inline-start:auto">${sw(m.on, 'id="mon"')}</span></div>
         <div class="f"><label>رسالة الصيانة</label><textarea id="mmsg" rows="2">${esc(m.message)}</textarea></div><button class="btn pri" data-act="maint-save">حفظ</button></div>
-      <div class="card"><h2>🏷️ الهوية والمظهر</h2><div class="grid g2"><div class="f"><label>اسم التطبيق</label><input id="ban" value="${esc(b.app_name)}"></div><div class="f"><label>الشعار النصي</label><input id="bat" value="${esc(b.tagline)}"></div>
-        <div class="f"><label>اللون الأساسي</label><input id="bpc" type="color" value="${esc(b.primary || "#0f766e")}"></div><div class="f"><label>اللون الثانوي</label><input id="bac" type="color" value="${esc(b.accent || "#f59e0b")}"></div>
-        <div class="f"><label>استدارة الزوايا: <span id="brv">${esc(b.radius || 16)}</span></label><input id="br" type="range" min="0" max="28" value="${esc(b.radius || 16)}"></div>
-        <div class="f"><label>المظهر الافتراضي</label><select id="bth">${["auto", "light", "dark"].map((x) => `<option value="${x}" ${b.default_theme === x ? "selected" : ""}>${{ auto: "تلقائي", light: "فاتح", dark: "غامق" }[x]}</option>`).join("")}</select></div></div>
-        <div class="f"><label>رسالة الترحيب</label><input id="bw" value="${esc(b.welcome)}"></div>
+      <div class="card"><h2>🏷️ الهوية والمظهر</h2><div class="grid g2"><div class="f"><label>اسم التطبيق (يظهر في التطبيق)</label><input id="ban" value="${esc(b.name_ar)}"></div><div class="f"><label>اللون المميز</label><input id="bac" type="color" value="${esc(b.accent || "#4C6FFF")}"></div></div>
         <div id="prev" class="card" style="padding:14px;margin-bottom:12px"></div><button class="btn pri" data-act="brand-save">حفظ الهوية</button></div>
       <div class="card"><h2>⚙️ الإعدادات الافتراضية للتطبيق</h2><div class="grid g2">
-        <div class="f"><label>مقاس الورق</label><select id="dp">${["A4", "Letter", "A5"].map((x) => `<option ${d.paper === x ? "selected" : ""}>${x}</option>`).join("")}</select></div>
-        <div class="f"><label>جودة الضغط: <span id="dqv">${esc(d.quality)}</span></label><input id="dq" type="range" min="30" max="100" value="${esc(d.quality || 80)}"></div>
-        <div class="f"><label>أقصى بُعد للصور (px)</label><input id="dm" type="number" value="${esc(d.max_image_px)}"></div><div class="f"><label>اللغة</label><select id="dl"><option value="ar" ${d.language === "ar" ? "selected" : ""}>العربية</option><option value="en" ${d.language === "en" ? "selected" : ""}>English</option></select></div></div>
-        <div class="row f"><label style="margin:0;display:flex;gap:8px;align-items:center"><input type="checkbox" id="dsy" ${d.sync_enabled ? "checked" : ""}> تفعيل المزامنة السحابية للمسجلين</label></div>
-        <div class="row f"><label style="margin:0;display:flex;gap:8px;align-items:center"><input type="checkbox" id="dsr" ${d.signup_required ? "checked" : ""}> التسجيل إلزامي (الأصل: اختياري)</label></div><button class="btn pri" data-act="def-save">حفظ الافتراضيات</button></div>
-      <div class="card"><h2>🚦 مفاتيح الميزات</h2>${Object.keys(flagNames).map((k) => `<div class="row f"><label style="margin:0">${flagNames[k]}</label><span style="margin-inline-start:auto">${sw(fl[k], `data-flag="${k}"`)}</span></div>`).join("")}
+        <div class="f"><label>مقاس صفحة PDF</label><select id="dp">${[["a4", "A4"], ["letter", "Letter"], ["auto", "على مقاس الصورة"]].map((x) => `<option value="${x[0]}" ${d.pdfPage === x[0] ? "selected" : ""}>${x[1]}</option>`).join("")}</select></div>
+        <div class="f"><label>جودة ضغط الصور: <span id="dqv">${esc(d.imgQuality)}</span>%</label><input id="dq" type="range" min="30" max="95" step="5" value="${esc(d.imgQuality || 82)}"></div>
+        <div class="f"><label>أقصى عرض للصور (px)</label><input id="dm" type="number" min="600" max="3200" step="100" value="${esc(d.imgMax || 1600)}"></div><div class="f"><label>حجم QR (px)</label><input id="dqr" type="number" min="128" max="2048" step="64" value="${esc(d.qrSize || 512)}"></div></div>
+        <p class="small mut" style="margin-top:0">تُطبَّق على المستخدمين الذين لم يغيّروا القيمة بأنفسهم.</p><button class="btn pri" data-act="def-save">حفظ الافتراضيات</button></div>
+      <div class="card"><h2>🚦 مفاتيح الميزات</h2>${Object.keys(fl).map((k) => `<div class="row f"><label style="margin:0" class="ltr">${esc(k)}</label><span style="margin-inline-start:auto">${sw(fl[k], `data-flag="${esc(k)}"`)}</span></div>`).join("") || '<div class="mut small f">لا مفاتيح بعد</div>'}
+        <div class="row f"><input id="fnew" placeholder="مفتاح جديد (a-z 0-9 _)" dir="ltr" style="flex:1"><button class="btn" data-act="flag-new">＋ إضافة</button></div>
         <h2 style="margin-top:18px">إعداد متقدم (JSON)</h2><div class="f"><select id="jk">${Object.keys(S.cfg).map((k) => `<option>${esc(k)}</option>`).join("")}</select></div><div class="f"><textarea id="jv" rows="7" dir="ltr" style="font-family:monospace;font-size:13px"></textarea></div>
-        <div class="row"><button class="btn pri" data-act="json-save">حفظ</button><input id="jnew" placeholder="مفتاح جديد" dir="ltr" style="width:140px"><button class="btn" data-act="json-new">＋ إضافة</button></div></div></div>`;
-    const prev = () => { const p = $("#bpc").value, a = $("#bac").value, r = $("#br").value; $("#brv").textContent = r; $("#prev").innerHTML = `<div style="display:flex;gap:12px;align-items:center"><div style="width:48px;height:48px;border-radius:${r}px;background:${p};color:#fff;display:grid;place-items:center;font-size:22px">🧰</div><div style="flex:1"><b>${esc($("#ban").value)}</b><div class="mut small">${esc($("#bat").value)}</div></div><div style="padding:7px 14px;border-radius:${r}px;background:${a};color:#000;font-weight:700">زر</div></div>`; };
-    ["ban", "bat", "bpc", "bac", "br"].forEach((i) => ($("#" + i).oninput = prev)); prev();
+        <div class="row"><button class="btn pri" data-act="json-save">حفظ</button><input id="jnew" placeholder="مفتاح إعداد جديد" dir="ltr" style="width:160px"><button class="btn" data-act="json-new">＋ إضافة</button></div></div></div>`;
+    const prev = () => { const a = $("#bac").value; $("#prev").innerHTML = `<div style="display:flex;gap:12px;align-items:center"><div style="width:48px;height:48px;border-radius:14px;background:${a};color:#fff;display:grid;place-items:center;font-size:22px">🧰</div><div style="flex:1"><b>${esc($("#ban").value)}</b></div><div style="padding:7px 14px;border-radius:12px;background:${a};color:#fff;font-weight:700">زر</div></div>`; };
+    ["ban", "bac"].forEach((i) => ($("#" + i).oninput = prev)); prev();
     $("#dq").oninput = (e) => ($("#dqv").textContent = e.target.value);
     const jl = () => ($("#jv").value = JSON.stringify(S.cfg[$("#jk").value] || {}, null, 2)); $("#jk").onchange = jl; jl();
   }
@@ -327,7 +322,7 @@
     "tool-new"() { toolForm(null); },
     async "tool-save"(el) {
       const row = { tool_key: $("#tk").value.trim(), name_ar: $("#tn").value.trim(), icon: $("#ti").value.trim() || "🧩", sort: +$("#ts").value || 0, min_version: $("#tm").value.trim() || "1.0.0" };
-      if (!/^[a-z0-9_]+$/.test(row.tool_key) || !row.name_ar) return toast("المفتاح بالإنجليزية (a-z 0-9 _) والاسم مطلوب", true);
+      if (!/^[a-z0-9_-]+$/.test(row.tool_key) || !row.name_ar) return toast("المفتاح بالإنجليزية (a-z 0-9 _) والاسم مطلوب", true);
       await act(async () => { if (el.dataset.new === "1") { if (S.tools.some((t) => t.tool_key === row.tool_key)) throw new Error("المفتاح موجود"); await DB.insert("app_tools", Object.assign(row, { enabled: true })); } else await DB.update("app_tools", { tool_key: row.tool_key }, row); await log(el.dataset.new === "1" ? "إضافة أداة" : "تعديل أداة", row.tool_key); await refreshView(); }, "تم الحفظ");
     },
     async "tool-del"(el) { if (!(await confirmBox("حذف الأداة من القائمة؟"))) return; await act(async () => { await DB.remove("app_tools", { tool_key: el.dataset.id }); await log("حذف أداة", el.dataset.id); await refreshView(); }, "تم الحذف"); },
@@ -340,8 +335,9 @@
     async "rel-del"(el) { if (!(await confirmBox("حذف هذا الإصدار؟"))) return; await act(async () => { await DB.remove("app_releases", { version: el.dataset.id }); await log("حذف إصدار", el.dataset.id); await refreshView(); }, "تم الحذف"); },
     async "policy-save"() { await act(async () => { await setCfg("update_policy", { min_version: $("#pm").value.trim(), force: $("#pf").checked, message: $("#pmsg").value }, "سياسة التحديث"); await refreshView(); }, "تم حفظ السياسة"); },
     async "maint-save"() { await act(async () => { await setCfg("maintenance", { on: $("#mon").checked, message: $("#mmsg").value }, "وضع الصيانة"); await refreshView(); }, "تم الحفظ"); },
-    async "brand-save"() { await act(async () => { await setCfg("branding", { app_name: $("#ban").value, tagline: $("#bat").value, primary: $("#bpc").value, accent: $("#bac").value, radius: +$("#br").value, default_theme: $("#bth").value, welcome: $("#bw").value }, "الهوية والمظهر"); await refreshView(); }, "تم حفظ الهوية"); },
-    async "def-save"() { await act(async () => { await setCfg("defaults", Object.assign(cfg("defaults"), { paper: $("#dp").value, quality: +$("#dq").value, max_image_px: +$("#dm").value, language: $("#dl").value, sync_enabled: $("#dsy").checked, signup_required: $("#dsr").checked }), "الافتراضيات"); await refreshView(); }, "تم الحفظ"); },
+    async "brand-save"() { await act(async () => { await setCfg("branding", Object.assign(cfg("branding"), { name_ar: $("#ban").value.trim(), accent: $("#bac").value }), "الهوية والمظهر"); await refreshView(); }, "تم حفظ الهوية"); },
+    async "def-save"() { await act(async () => { await setCfg("defaults", Object.assign(cfg("defaults"), { pdfPage: $("#dp").value, imgQuality: +$("#dq").value, imgMax: +$("#dm").value, qrSize: +$("#dqr").value }), "الافتراضيات"); await refreshView(); }, "تم الحفظ"); },
+    async "flag-new"() { const k = $("#fnew").value.trim(); if (!/^[a-z0-9_]+$/.test(k)) return toast("اسم المفتاح a-z 0-9 _", true); await act(async () => { const f = cfg("flags"); f[k] = false; await setCfg("flags", f, "إضافة مفتاح " + k); await refreshView(); }, "تمت الإضافة"); },
     async "json-save"() { let val; try { val = JSON.parse($("#jv").value); } catch (e) { return toast("JSON غير صالح", true); } await act(async () => { await setCfg($("#jk").value, val, "إعداد متقدم"); await refreshView(); }, "تم الحفظ"); },
     async "json-new"() { const k = $("#jnew").value.trim(); if (!/^[a-z0-9_]+$/.test(k)) return toast("اسم المفتاح a-z 0-9 _", true); await act(async () => { await setCfg(k, {}, "إنشاء إعداد"); await refreshView(); }, "تمت الإضافة"); },
     csv(el) { const k = el.dataset.t; download(TABLES[k][0] + ".csv", csvOf(k)); log("تصدير CSV", TABLES[k][0]).then(() => loadAll()); toast("تم التصدير"); },
